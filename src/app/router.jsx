@@ -1,20 +1,29 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { LANDING_ROUTE, ROUTES } from './routes.js'
+import AuthLayout from '../layouts/AuthLayout.jsx'
 import HomePage from '../pages/HomePage.jsx'
-import NotFoundPage from '../pages/NotFoundPage.jsx'
-import AuthPage from '../pages/AuthPage.jsx'
+import LoginPage from '../pages/auth/LoginPage.jsx'
+import RegisterPage from '../pages/auth/RegisterPage.jsx'
+import ForgetPasswordPage from '../pages/auth/ForgetPasswordPage.jsx'
+import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx'
+import OTPVerificationPage from '../pages/auth/OTPVerificationPage.jsx'
 import LogoutPage from '../pages/LogoutPage.jsx'
+import NotFoundPage from '../pages/NotFoundPage.jsx'
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
-        <Route path="/register" element={<AuthPage mode="register" />} />
-        <Route path="/forgot-password" element={<AuthPage mode="forgot-password" />} />
-        <Route path="/verify-code" element={<AuthPage mode="verify-code" />} />
-        <Route path="/reset-password" element={<AuthPage mode="reset-password" />} />
-        <Route path="/logout" element={<LogoutPage />} />
+        <Route element={<AuthLayout />}>
+          <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+          <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+          <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgetPasswordPage />} />
+          <Route path={ROUTES.VERIFY_OTP} element={<OTPVerificationPage />} />
+          <Route path={ROUTES.RESET_PASSWORD} element={<ResetPasswordPage />} />
+        </Route>
+        <Route path={ROUTES.HOME} element={<Navigate to={LANDING_ROUTE} replace />} />
+        <Route path={ROUTES.APP} element={<HomePage />} />
+        <Route path={ROUTES.LOGOUT} element={<LogoutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
