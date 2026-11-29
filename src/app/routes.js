@@ -9,7 +9,7 @@ export const ROUTES = Object.freeze({
   LOGOUT: '/logout',
 })
 
-export const LANDING_ROUTE = ROUTES.REGISTER
+export const LANDING_ROUTE = ROUTES.APP
 
 export const AUTH_ROUTE_PATHS = Object.freeze([
   ROUTES.LOGIN,
