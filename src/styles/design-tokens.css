@@ -396,3 +396,16 @@
   --radius-card: var(--lv-radius-card);
   --radius-panel: var(--lv-radius-panel);
 }
+
+/* Authentication UI semantic tokens */
+:root {
+  --lv-font-weight-regular: 400;
+  --lv-font-weight-medium: 500;
+  --lv-font-weight-semibold: 600;
+  --lv-font-weight-bold: 700;
+  --lv-leading-tight: 1.2;
+  --lv-leading-relaxed: 1.7;
+  --lv-radius-pill: var(--lv-unit-999px);
+  --lv-shadow-auth: 0 var(--lv-unit-24px) var(--lv-unit-64px) var(--lv-color-rgb-0-0-0-pct-38pct);
+  --lv-opacity-disabled: 0.65;
+}
