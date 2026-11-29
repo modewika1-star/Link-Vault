@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../app/routes.js'
 import useDemoAuthStore from '../features/auth/store/useDemoAuthStore.js'
 
 export default function LogoutPage() {
@@ -8,7 +9,7 @@ export default function LogoutPage() {
 
   useLayoutEffect(() => {
     signOut()
-    navigate('/', { replace: true })
+    navigate(ROUTES.LOGIN, { replace: true })
   }, [navigate, signOut])
 
   return null
