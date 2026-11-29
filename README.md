@@ -47,6 +47,20 @@ The interface is designed around a focused workspace that adapts to different sc
 | 🖼️ **Link previews** | Retrieve page metadata through Microlink and check cover images before saving. |
 | 📱 **Responsive UI** | Use the workspace on desktop and mobile screens. |
 
+## 🔐 Authentication screens
+
+The account experience is split into five independent pages inside a shared responsive layout:
+
+| Route | Screen |
+| --- | --- |
+| `/register` | Create account |
+| `/login` | Sign in |
+| `/forgot-password` | Request password recovery |
+| `/verify-otp` | Enter the six-digit OTP preview |
+| `/reset-password` | Set a new password |
+
+The root route redirects to registration, while the guest entry opens the workspace at `/app`. The recovery screens carry the email through the OTP and reset steps. These are visual demo screens only: they do not send email, verify a real code, or authenticate an account.
+
 ## 🧭 How it works
 
 1. Add a bookmark with its title, destination URL, description, and cover image.
@@ -65,7 +79,7 @@ The interface is designed around a focused workspace that adapts to different sc
 | **Tailwind CSS 4** | Provides utility-first styling through the Vite integration. |
 | **Zustand** | Manages bookmark, collection, demo-session, and preference state. |
 | **React Router** | Handles workspace and account-page navigation. |
-| **Formik + Yup** | Manage forms and validate submitted values. |
+| **Formik + Yup** | Manage bookmark forms and validation; authentication screens use Formik for UI state only. |
 | **Axios** | Requests page metadata through the configured Microlink integration. |
 | **React Icons** | Supplies interface icons and visual fallbacks. |
 | **Oxlint** | Checks the codebase for common JavaScript and React issues. |
@@ -117,12 +131,15 @@ npm run build
 src/
 ├── app/                       # Application routes
 ├── components/                # Shared interface components
+├── layouts/                   # Shared authentication layout
 ├── features/
 │   ├── auth/                  # Demo account state and validation
 │   ├── links/                 # Bookmark and collection features
 │   └── settings/              # Theme and layout preferences
 ├── lib/                       # Axios client and text helpers
-├── pages/                     # Workspace and account pages
+├── pages/
+│   ├── auth/                  # Login, register, recovery, OTP, and reset screens
+│   └──                       # Workspace and utility pages
 └── styles/                    # Shared design tokens
 
 public/assets/figma/           # Interface icons and sample artwork
