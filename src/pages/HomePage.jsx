@@ -300,6 +300,10 @@ export default function HomePage() {
             <FiSettings />
             <span>{t('Settings')}</span>
           </button>
+          <Link className="settings-nav-button" to={ROUTES.LOGOUT}>
+            <FiLogOut />
+            <span>{t('Sign out')}</span>
+          </Link>
         </div>
       </aside>
 
