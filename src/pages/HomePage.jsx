@@ -27,7 +27,7 @@ import LinkCard from '../features/links/components/LinkCard.jsx'
 import LinkModal from '../features/links/components/LinkModal.jsx'
 import CollectionModal from '../features/links/components/CollectionModal.jsx'
 import useLinksStore from '../features/links/store/useLinksStore.js'
-import useDemoAuthStore from '../features/auth/store/useDemoAuthStore.js'
+import useAuthStore from '../features/auth/store/useAuthStore.js'
 import usePreferencesStore from '../features/settings/store/usePreferencesStore.js'
 import SettingsModal from '../features/settings/components/SettingsModal.jsx'
 import FigmaIcon from '../components/FigmaIcon.jsx'
@@ -45,7 +45,7 @@ const sortOptions = [
 export default function HomePage() {
   const navigate = useNavigate()
   const t = formatText
-  const user = useDemoAuthStore((state) => state.user)
+  const user = useAuthStore((state) => state.user)
   const theme = usePreferencesStore((state) => state.theme)
   const toggleTheme = usePreferencesStore((state) => state.toggleTheme)
   const viewMode = usePreferencesStore((state) => state.viewMode)
