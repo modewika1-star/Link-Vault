@@ -17,7 +17,6 @@ export default function ProtectedRoute({ children }) {
     let active = true
     if (!accessToken) return () => { active = false }
 
-    setErrorMessage('')
     getProfile()
       .then((profile) => {
         if (!active) return
@@ -51,7 +50,7 @@ export default function ProtectedRoute({ children }) {
       <main className="auth-session-check">
         <h1>Unable to verify your session</h1>
         <p role="alert">{errorMessage}</p>
-        <button className="auth-submit-button" type="button" onClick={() => { setStatus('loading'); setAttempt((value) => value + 1) }}>
+        <button className="auth-submit-button" type="button" onClick={() => { setStatus('loading'); setErrorMessage(''); setAttempt((value) => value + 1) }}>
           Try again
         </button>
         <button className="auth-session-link" type="button" onClick={clearSession}>
