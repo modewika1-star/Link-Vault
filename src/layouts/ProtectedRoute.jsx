@@ -15,10 +15,7 @@ export default function ProtectedRoute({ children }) {
 
   useEffect(() => {
     let active = true
-    if (!accessToken) {
-      setStatus('unauthenticated')
-      return () => { active = false }
-    }
+    if (!accessToken) return () => { active = false }
 
     setStatus('loading')
     setErrorMessage('')
