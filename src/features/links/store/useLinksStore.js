@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { COLLECTION_COLORS } from '../constants/collectionColors.js'
+import { createAccountScopedStorage } from './accountScopedStorage.js'
 
 const defaultCollections = [
   { id: 'col-frontend', name: 'Frontend & React', color: COLLECTION_COLORS[0], createdAt: '2026-11-18T09:00:00.000Z' },
@@ -105,6 +106,7 @@ const makeId = () => {
 
 const now = () => new Date().toISOString()
 const normalizeName = (value) => String(value || '').trim().toLocaleLowerCase()
+const accountStorage = createAccountScopedStorage()
 
 function isSafeUrl(value) {
   try {
@@ -135,7 +137,7 @@ function sanitizePersistedLink(item, allowedCollectionIds) {
     id: typeof item.id === 'string' && item.id ? item.id : makeId(),
     title,
     url,
-    notes: typeof item.description === 'string' ? String(item.notes || '').trim().slice(0, 2000) : '',
+    notes: String(item.notes || '').trim().slice(0, 2000),
     description: String(item.description || item.notes || '').trim().slice(0, 500),
     coverImageUrl: typeof item.coverImageUrl === 'string' && isSafeUrl(item.coverImageUrl) ? item.coverImageUrl : null,
     thumbnail,
@@ -151,6 +153,16 @@ const useLinksStore = create(
     (set, get) => ({
       links: demoLinks,
       collections: defaultCollections,
+
+      switchAccount: (accountId) => {
+        if (!accountStorage.setAccount(accountId)) return false
+        const saved = accountStorage.readPersistedState('link-vault:links')
+        set({
+          links: Array.isArray(saved?.links) ? saved.links : [],
+          collections: Array.isArray(saved?.collections) ? saved.collections : [],
+        })
+        return true
+      },
 
       addLink: (payload) => {
         const timestamp = now()
@@ -255,7 +267,7 @@ const useLinksStore = create(
     {
       name: 'link-vault:links',
       version: 6,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => accountStorage),
       partialize: (state) => ({
         links: state.links,
         collections: state.collections,

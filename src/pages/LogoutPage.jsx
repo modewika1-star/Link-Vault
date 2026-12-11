@@ -1,16 +1,16 @@
-import { useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '../app/routes.js'
-import useDemoAuthStore from '../features/auth/store/useDemoAuthStore.js'
+import useAuthStore from '../features/auth/store/useAuthStore.js'
 
 export default function LogoutPage() {
   const navigate = useNavigate()
-  const signOut = useDemoAuthStore((state) => state.signOut)
+  const clearSession = useAuthStore((state) => state.clearSession)
 
-  useLayoutEffect(() => {
-    signOut()
+  useEffect(() => {
+    clearSession()
     navigate(ROUTES.LOGIN, { replace: true })
-  }, [navigate, signOut])
+  }, [clearSession, navigate])
 
   return null
 }

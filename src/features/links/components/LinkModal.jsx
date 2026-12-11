@@ -79,10 +79,6 @@ export default function LinkModal({ open, link, collections, onClose, onSave }) 
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
 
-  useEffect(() => {
-    if (!open) setPreviewLoading(false)
-  }, [open])
-
   if (!open) return null
 
   const titleError = formik.touched.title && formik.errors.title

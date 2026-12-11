@@ -50,18 +50,6 @@ export default function SettingsModal({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, onClose, section, collectionLinksId])
 
-  useEffect(() => {
-    if (open) {
-      setSection('home')
-      setSearch('')
-      setSelectedLinks([])
-      setSelectedCollections([])
-      setCollectionLinksId(null)
-      setNotice('')
-      setEditingCollectionId(null)
-    }
-  }, [open])
-
   const filteredLinks = useMemo(() => {
     const query = search.trim().toLowerCase()
     if (!query) return links

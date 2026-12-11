@@ -1,186 +1,146 @@
-<!-- LinkVault README | crafted for GitHub -->
-
 <div align="center">
 
-# LinkVault | Personal Bookmark Manager
+# 🔐 LinkVault | Personal Bookmark Manager
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Project-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://link-vault85.vercel.app/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=20232A)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-### Your personal space for saving, organizing, and revisiting the links that matter.
-
-A responsive bookmark manager with collections, favorites, search, flexible views, and a calm workspace for desktop and mobile.
-
-<br />
-
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=20232A)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?style=for-the-badge&logo=javascript&logoColor=222)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Zustand](https://img.shields.io/badge/State-Zustand-443E38?style=for-the-badge)](https://zustand-demo.pmnd.rs/)
-
-<br />
-
-**[Explore the repository](https://github.com/modewika1-star/Link-Vault)**
+**Save useful links, organize collections, and access your workspace through a real API-backed authentication flow.**
 
 </div>
 
----
+## ✨ Overview
 
-## ✨ About the project
+LinkVault is a responsive bookmark manager for saving, organizing, searching, and revisiting useful links. It combines a focused bookmark workspace with account registration, email verification, sign-in, and password recovery connected to the Link Vault Authentication API.
 
-LinkVault helps you keep useful websites, learning resources, articles, and everyday references organized in one place. Instead of leaving links scattered across tabs and messages, you can save each bookmark with its details, group related links into collections, and find them again through search and filters.
+## 🚀 Workspace features
 
-The interface is designed around a focused workspace that adapts to different screen sizes and supports both light and dark themes.
+- Create, edit, favorite, and delete bookmarks.
+- Organize saved links into named collections.
+- Search, filter, and sort the bookmark library.
+- Switch between grid and list layouts.
+- Manage theme and workspace preferences.
+- Responsive desktop and mobile interface.
 
-## 🚀 Features
+## 🔐 Authentication flow
 
-| Feature | What it does |
+Five authentication pages are connected to the API through a shared Axios service layer and Yup validation.
+
+| Flow | Endpoint | Behavior |
+| --- | --- | --- |
+| Register | `POST /auth/signup` | Creates an unverified account and sends a verification code. |
+| Verify OTP | `POST /auth/verify-otp` | Verifies the email using a four-digit code. |
+| Resend OTP | `POST /auth/resend-otp` | Shows remaining attempts and handles the one-hour 429 block. |
+| Login | `POST /auth/login` | Saves the access token and opens the protected workspace. |
+| Forgot password | `POST /auth/forgot-password` | Requests a password-reset code. |
+| Reset password | `POST /auth/reset-password` | Validates the reset code and updates the password. |
+
+The protected workspace checks the signed-in user through `GET /auth/profile`. Logging out removes the stored token and user profile.
+
+### Validation and user feedback
+
+- Required fields and valid email format.
+- Password minimum 8 characters, one uppercase, one lowercase, one number, and one allowed special character from `@$!%*?&`.
+- Matching password confirmation and exactly four numeric OTP digits.
+- OTP resend limit of five attempts, with the API's remaining-attempt count displayed.
+- A 429 response displays the backend message and disables resend during the one-hour block.
+- Loading states, disabled submit buttons, and clear API success/error messages.
+
+### Session behavior
+
+- Default sign-in stores credentials in `sessionStorage`.
+- **Remember me** stores credentials in `localStorage`.
+- Axios adds a Bearer token to protected requests.
+- Protected routes verify the profile before showing the workspace.
+- Logout clears both storage locations.
+
+## 🧰 Tech stack
+
+| Area | Tools |
 | --- | --- |
-| 🔖 **Bookmark management** | Create, edit, and delete saved links. |
-| 📝 **Rich link details** | Keep a title, URL, description, notes, and cover image with a bookmark. |
-| 🗂️ **Collections** | Group bookmarks into named, color-coded collections. |
-| ⭐ **Favorites** | Mark important links and access them quickly. |
-| 🔎 **Search and sorting** | Find saved links and sort by newest, oldest, or title. |
-| 🧩 **Flexible workspace** | Switch between grid and list layouts. |
-| 🌗 **Appearance** | Choose a light or dark theme. |
-| ⚙️ **Workspace settings** | Manage bookmarks and collections from the settings interface. |
-| 🖼️ **Link previews** | Retrieve page metadata through Microlink and check cover images before saving. |
-| 📱 **Responsive UI** | Use the workspace on desktop and mobile screens. |
-
-## 🔐 Authentication screens
-
-The account experience is split into five independent pages inside a shared responsive layout:
-
-| Route | Screen |
-| --- | --- |
-| `/register` | Create account |
-| `/login` | Sign in |
-| `/forgot-password` | Request password recovery |
-| `/verify-otp` | Enter the six-digit OTP preview |
-| `/reset-password` | Set a new password |
-
-The root route redirects to registration, while the guest entry opens the workspace at `/app`. The recovery screens carry the email through the OTP and reset steps. These are visual demo screens only: they do not send email, verify a real code, or authenticate an account.
-
-## 🧭 How it works
-
-1. Add a bookmark with its title, destination URL, description, and cover image.
-2. Organize related bookmarks into collections.
-3. Mark frequently used resources as favorites.
-4. Search, sort, or switch the layout to find what you need.
-5. Update your workspace appearance whenever you want.
-
-## 🛠️ Tech stack
-
-| Technology | Role in LinkVault |
-| --- | --- |
-| **React 19** | Builds the interactive workspace, cards, dialogs, and account screens. |
-| **Vite 8** | Provides the development server and production build pipeline. |
-| **JavaScript (ES Modules)** | Implements application logic and feature modules. |
-| **Tailwind CSS 4** | Provides utility-first styling through the Vite integration. |
-| **Zustand** | Manages bookmark, collection, demo-session, and preference state. |
-| **React Router** | Handles workspace and account-page navigation. |
-| **Formik + Yup** | Manage bookmark forms and validation; authentication screens use Formik for UI state only. |
-| **Axios** | Requests page metadata through the configured Microlink integration. |
-| **React Icons** | Supplies interface icons and visual fallbacks. |
-| **Oxlint** | Checks the codebase for common JavaScript and React issues. |
-| **Node.js Test Runner** | Runs the project's tests without an additional test framework. |
+| UI | React 19, Tailwind CSS 4, React Icons |
+| Build | Vite 8 |
+| Routing | React Router 7 |
+| Forms | Formik, Yup |
+| API | Axios |
+| State | Zustand |
+| Quality | Node.js test runner, Oxlint |
+| Deployment | Vercel |
 
 ## ⚙️ Getting started
 
-### Prerequisites
-
-- Node.js **22.12 or later**
+### Requirements
+- Node.js 22.12+
 - npm
 
-### Installation
-
+### Install
 ```bash
-# Clone the repository
 git clone https://github.com/modewika1-star/Link-Vault.git
-
-# Move into the project directory
 cd Link-Vault
-
-# Install dependencies
 npm ci
+```
 
-# Start the development server
+### Configure the API
+
+The API URL is read from an environment variable and is not hardcoded in the Axios service.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Your local `.env` should contain:
+```env
+VITE_API_URL=https://linkvault-opal-ten.vercel.app
+```
+
+Do not commit `.env`. The repository contains `.env.example` as a safe template.
+
+### Run and verify
+```bash
 npm run dev
-```
-
-Vite will print the local development URL in your terminal.
-
-### Production build
-
-```bash
-npm run build
-npm run preview
-```
-
-### Quality checks
-
-```bash
 npm test
 npm run lint
 npm run build
 ```
 
 ## 🗂️ Project structure
-
 ```text
 src/
-├── app/                       # Application routes
-├── components/                # Shared interface components
-├── layouts/                   # Shared authentication layout
+├── app/                       # Route definitions and router
+├── components/auth/           # Reusable authentication form components
 ├── features/
-│   ├── auth/                  # Demo account state and validation
-│   ├── links/                 # Bookmark and collection features
+│   ├── auth/
+│   │   ├── store/             # Persisted account session
+│   │   └── validation/        # Yup auth schemas
+│   ├── links/                 # Bookmark and collection workspace
 │   └── settings/              # Theme and layout preferences
-├── lib/                       # Axios client and text helpers
-├── pages/
-│   ├── auth/                  # Login, register, recovery, OTP, and reset screens
-│   └──                       # Workspace and utility pages
-└── styles/                    # Shared design tokens
-
-public/assets/figma/           # Interface icons and sample artwork
-tests/                         # Unit tests
-scripts/                       # Optional Figma asset helper
+├── layouts/                   # Shared layout and protected route
+├── lib/                       # Axios client and helpers
+├── pages/auth/                # Register, OTP, login, forgot, and reset
+└── services/authService.js    # Authentication API requests
+tests/                         # Validation, API service, session, and app tests
 ```
 
-## 🎨 Design system
+## 💾 Data and scope notes
 
-The shared visual language lives in `src/styles/design-tokens.css`. It defines the core colors, spacing, sizing, typography, radii, shadows, and responsive breakpoints.
+The supplied API reference documents authentication and profile endpoints, but does not define bookmark or collection CRUD endpoints. Bookmark and collection state therefore remains in browser storage through Zustand/localStorage; it is not synchronized to a server or across devices. Authentication is API-backed, while cloud bookmark sync is outside this assignment's API scope.
 
-Keeping these values centralized makes the interface easier to maintain and helps components stay visually consistent as the project grows.
-
-## 🔐 Data, privacy & limitations
-
-- Bookmarks, collections, theme preferences, and the demo profile are stored in the current browser using `localStorage`.
-- Data is **not** synchronized between browsers or devices.
-- Bookmark URL verification and page previews send the URL entered by the user to the Microlink service.
-- Cover images are checked by loading them in the browser.
-- The sign-in, registration, verification, and password-recovery screens are **front-end demo flows**. They do not create real accounts or provide production authentication.
-- No API server or cloud database is connected to bookmark storage.
-- The first workspace view includes sample links and collections that can be edited or removed.
-
-> **Please note:** LinkVault is currently a browser-based bookmark manager. Do not use its demo account screens to store real credentials.
-
-## 📌 Project information
-
-| | |
-| --- | --- |
-| **Repository** | [modewika1-star/Link-Vault](https://github.com/modewika1-star/Link-Vault) |
-| **Application type** | Frontend web application |
-| **Build tool** | Vite |
-| **Styling** | Tailwind CSS v4 + project design tokens |
-| **Storage** | Browser localStorage |
+## 🔗 Links
+- [Repository](https://github.com/modewika1-star/Link-Vault)
+- [Live application](https://link-vault85.vercel.app/)
+- [Authentication API](https://linkvault-opal-ten.vercel.app)
 
 ---
 
-<div align="center">
+<div align="center">Created by <a href="https://7ijazi.vercel.app/"><strong>7ijazi</strong></a> · Made in 2026</div>
 
-Made with ❤️ by **[7ijazi](https://7ijazi.vercel.app/)**
 
-<sub>LinkVault · Keep your useful links close.</sub>
+## 🔒 Security and backend limitations
 
-</div>
+- The API returns a JWT access token in the login response. The application stores it in sessionStorage by default, or localStorage only when Remember me is selected. Browser JavaScript can access either store; this is not an HTTP-only cookie session.
+- The documented API does not provide a refresh-token endpoint. When the private profile request returns 401 or 404, the local session is cleared and sign-in is required again.
+- Bearer authorization is attached only to GET /auth/profile. Public authentication requests and third-party Microlink metadata requests do not receive the LinkVault token.
+- Google authentication requires a valid Google ID token and configured client ID. GitHub OAuth is not documented by this backend. Neither provider is represented as a working sign-in option in this application.
+- The backend collection documents authentication and profile only. Bookmarks and collections remain device-local; account-scoped browser keys prevent one signed-in account from reading another account's local workspace, but do not provide cloud sync.

@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 export default function FigmaIcon({ name, fallback, className = '' }) {
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    setFailed(false)
-  }, [name])
+  const [failedName, setFailedName] = useState(null)
+  const failed = failedName === name
 
   if (failed) return fallback
 
@@ -16,7 +13,7 @@ export default function FigmaIcon({ name, fallback, className = '' }) {
       alt=""
       aria-hidden="true"
       loading="eager"
-      onError={() => setFailed(true)}
+      onError={() => setFailedName(name)}
     />
   )
 }

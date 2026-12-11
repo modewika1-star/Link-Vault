@@ -2,40 +2,31 @@
 
 ## Application entry and routes
 
-- `src/main.jsx` mounts the React application.
-- `src/app/routes.js` is the central source for route paths.
-- `src/app/router.jsx` maps authentication, workspace, logout, and not-found routes.
-- The root route redirects to registration; the workspace is available at `/app`.
+- main.jsx mounts the React application.
+- app/routes.js is the central source for route paths.
+- app/router.jsx maps registration, login, email verification, password recovery, protected workspace, logout, and not-found routes.
+- layouts/ProtectedRoute.jsx verifies the current session with GET /auth/profile before rendering the workspace.
 
-## Authentication UI
+## Authentication
 
-- `src/layouts/AuthLayout.jsx` provides the shared two-column responsive layout.
-- `src/components/auth/AuthComponents.jsx` contains reusable fields, buttons, and page framing.
-- `src/pages/auth/` contains the five independent screens: login, register, forgot password, OTP verification, and reset password.
-- Formik manages the form state. The screens are a front-end preview only: no authentication provider, email delivery, or real OTP verification is connected.
+- layouts/AuthLayout.jsx provides the shared responsive authentication layout.
+- components/auth/AuthComponents.jsx contains reusable fields, password visibility controls, buttons, and four-digit OTP inputs.
+- pages/auth contains the five independent screens: login, register, OTP verification, forgot password, and reset password.
+- services/authService.js owns the documented authentication endpoint calls.
+- lib/axios.js reads VITE_API_URL, adds a bearer token only to the private profile request, and clears a rejected session only when that private endpoint returns an authorization error.
+- features/auth/store/useAuthStore.js stores the real API session, supports Remember me, and coordinates account-scoped workspace state.
 
 ## Feature modules
 
-Feature code stays together under `src/features/`:
+- features/links owns bookmark and collection dialogs, cards, state, validation, and account-scoped browser persistence.
+- features/settings owns theme and layout preferences.
 
-- `auth/store/` retains the browser demo-session state used by the workspace.
-- `links/` owns bookmark and collection dialogs, cards, state, and validation.
-- `settings/` owns the theme and layout preferences.
+## Data boundaries
 
-## Shared code
+The supplied backend API documents authentication and profile routes only. Bookmarks and collections remain browser-local. The account-scoped storage adapter keeps workspace data isolated by authenticated account and migrates the legacy shared key to the first account that signs in. The application does not claim cross-device bookmark synchronization.
 
-- `src/components/` contains UI pieces shared across pages.
-- `src/lib/` contains the Axios client and small text-formatting helper.
-- `src/styles/design-tokens.css` is the source of truth for the visual system.
-
-## State and data
-
-Zustand stores bookmarks, collections, the demo session, and appearance preferences. Persisted state uses localStorage, so data stays in the current browser.
-
-The bookmark preview action calls Microlink through Axios to read public page metadata. No bookmark API or server-side database is currently connected.
+The bookmark preview feature may request public page metadata from Microlink. The LinkVault bearer token is not sent to that external service.
 
 ## Styling and deployment
 
-Tailwind CSS v4 is loaded through the Vite plugin. The authentication and workspace layouts use component CSS, with colors, sizing, spacing, typography, radii, and shadows shared through the central design-token file.
-
-`vercel.json` rewrites application paths to the SPA entry point so nested routes can be opened or refreshed directly on Vercel.
+The existing Figma-inspired UI is retained. Tailwind CSS v4 is loaded through the Vite plugin, and shared visual values remain centralized in styles/design-tokens.css.
