@@ -76,18 +76,19 @@ export default function HomePage() {
   const searchInput = useRef(null)
 
   const activeCollection = collections.find((item) => item.id === activeCollectionId) || null
+  const effectiveView = view === 'collection' && !activeCollection ? 'all' : view
   const visibleLinks = useMemo(
     () => filterAndSortLinks(links, {
       query,
-      view: view === 'favorites' ? 'favorites' : 'all',
-      collectionId: view === 'collection' ? activeCollectionId : null,
+      view: effectiveView === 'favorites' ? 'favorites' : 'all',
+      collectionId: effectiveView === 'collection' ? activeCollectionId : null,
       sort,
     }),
-    [links, query, view, activeCollectionId, sort],
+    [links, query, effectiveView, activeCollectionId, sort],
   )
 
   const favoriteCount = useMemo(() => links.filter((link) => link.favorite).length, [links])
-  const pageTitle = view === 'favorites'
+  const pageTitle = effectiveView === 'favorites'
     ? t('Favorites')
     : view === 'collection'
       ? activeCollection?.name || t('Collection')
@@ -106,13 +107,6 @@ export default function HomePage() {
     window.addEventListener('keydown', handleSearchShortcut)
     return () => window.removeEventListener('keydown', handleSearchShortcut)
   }, [])
-
-  useEffect(() => {
-    if (view === 'collection' && !activeCollection) {
-      setView('all')
-      setActiveCollectionId(null)
-    }
-  }, [view, activeCollection])
 
   const notify = (message) => {
     setToast(message)
@@ -370,8 +364,8 @@ export default function HomePage() {
 
           {visibleLinks.length === 0 ? (
             <section className="empty-state">
-              <span className="empty-state-icon">{query ? <FiSearch /> : view === 'favorites' ? <FiStar /> : <FiBookmark />}</span>
-              <h2>{query ? t('No bookmarks found') : view === 'favorites' ? t('No favorites yet') : t('Your vault is ready')}</h2>
+              <span className="empty-state-icon">{query ? <FiSearch /> : effectiveView === 'favorites' ? <FiStar /> : <FiBookmark />}</span>
+              <h2>{query ? t('No bookmarks found') : effectiveView === 'favorites' ? t('No favorites yet') : t('Your vault is ready')}</h2>
               <p>
                 {query
                   ? t('Try another search term or clear your search.')
@@ -410,35 +404,41 @@ export default function HomePage() {
         </div>
       </main>
 
-      <LinkModal
-        open={linkModalOpen}
-        link={editingLink}
-        collections={collections}
-        onClose={() => { setLinkModalOpen(false); setEditingLink(null) }}
-        onSave={saveLink}
-      />
-      <CollectionModal
-        open={collectionModalOpen}
-        onClose={() => setCollectionModalOpen(false)}
-        onSave={createCollection}
-      />
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        theme={theme}
-        onThemeChange={usePreferencesStore.getState().setTheme}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        links={links}
-        collections={collections}
-        onAddBookmark={() => { setSettingsOpen(false); openNewLink() }}
-        onEditBookmark={(link) => { setSettingsOpen(false); openEditLink(link) }}
-        onDeleteBookmarks={handleManagerDeleteBookmarks}
-        onDeleteCollections={handleManagerDeleteCollections}
-        onRenameCollection={handleManagerRenameCollection}
-        onCreateCollection={handleManagerCreateCollection}
-        onSetCollectionLinks={handleSetCollectionLinks}
-      />
+      {linkModalOpen && (
+        <LinkModal
+          open={linkModalOpen}
+          link={editingLink}
+          collections={collections}
+          onClose={() => { setLinkModalOpen(false); setEditingLink(null) }}
+          onSave={saveLink}
+        />
+      )}
+      {collectionModalOpen && (
+        <CollectionModal
+          open={collectionModalOpen}
+          onClose={() => setCollectionModalOpen(false)}
+          onSave={createCollection}
+        />
+      )}
+      {settingsOpen && (
+        <SettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          theme={theme}
+          onThemeChange={usePreferencesStore.getState().setTheme}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          links={links}
+          collections={collections}
+          onAddBookmark={() => { setSettingsOpen(false); openNewLink() }}
+          onEditBookmark={(link) => { setSettingsOpen(false); openEditLink(link) }}
+          onDeleteBookmarks={handleManagerDeleteBookmarks}
+          onDeleteCollections={handleManagerDeleteCollections}
+          onRenameCollection={handleManagerRenameCollection}
+          onCreateCollection={handleManagerCreateCollection}
+          onSetCollectionLinks={handleSetCollectionLinks}
+        />
+      )}
 
       {toast && <div className="toast-message" role="status"><FiCheck /> {toast}</div>}
     </div>

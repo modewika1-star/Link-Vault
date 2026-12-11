@@ -3,6 +3,7 @@ import { FiArrowLeft, FiCheckCircle, FiLock, FiMail } from 'react-icons/fi'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthButton, AuthField, AuthFormMessage, AuthOtpField, AuthPageFrame } from '../../components/auth/AuthComponents.jsx'
 import { ROUTES } from '../../app/routes.js'
+import { clearPendingEmail, readPendingEmail } from '../../features/auth/utils/pendingAuthEmail.js'
 import { getApiErrorMessage, resetPassword } from '../../services/authService.js'
 import { resetPasswordSchema } from '../../features/auth/validation/authSchemas.js'
 
@@ -11,7 +12,7 @@ const PENDING_EMAIL_KEY = 'link-vault:pending-reset-email'
 export default function ResetPasswordPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const email = location.state?.email || sessionStorage.getItem(PENDING_EMAIL_KEY) || ''
+  const email = location.state?.email || readPendingEmail(PENDING_EMAIL_KEY)
   const formik = useFormik({
     initialValues: { otp: '', newPassword: '', confirmNewPassword: '' },
     validationSchema: resetPasswordSchema,
@@ -19,7 +20,7 @@ export default function ResetPasswordPage() {
       setStatus(null)
       try {
         const response = await resetPassword({ email, ...values })
-        sessionStorage.removeItem(PENDING_EMAIL_KEY)
+        clearPendingEmail(PENDING_EMAIL_KEY)
         navigate(ROUTES.LOGIN, {
           replace: true,
           state: {

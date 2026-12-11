@@ -135,3 +135,12 @@ The supplied API reference documents authentication and profile endpoints, but d
 ---
 
 <div align="center">Created by <a href="https://7ijazi.vercel.app/"><strong>7ijazi</strong></a> · Made in 2026</div>
+
+
+## 🔒 Security and backend limitations
+
+- The API returns a JWT access token in the login response. The application stores it in sessionStorage by default, or localStorage only when Remember me is selected. Browser JavaScript can access either store; this is not an HTTP-only cookie session.
+- The documented API does not provide a refresh-token endpoint. When the private profile request returns 401 or 404, the local session is cleared and sign-in is required again.
+- Bearer authorization is attached only to GET /auth/profile. Public authentication requests and third-party Microlink metadata requests do not receive the LinkVault token.
+- Google authentication requires a valid Google ID token and configured client ID. GitHub OAuth is not documented by this backend. Neither provider is represented as a working sign-in option in this application.
+- The backend collection documents authentication and profile only. Bookmarks and collections remain device-local; account-scoped browser keys prevent one signed-in account from reading another account's local workspace, but do not provide cloud sync.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   FiExternalLink,
   FiEdit2,
@@ -11,13 +11,10 @@ import { formatText } from '../../../lib/text.js'
 
 export default function LinkCard({ link, collection, onFavorite, onEdit, onDelete }) {
   const t = formatText
-  const [imageFailed, setImageFailed] = useState(false)
+  const [failedImageUrl, setFailedImageUrl] = useState(null)
   const imageUrl = link.coverImageUrl || link.thumbnail || ''
+  const imageFailed = failedImageUrl === imageUrl
   const description = link.description || link.notes || ''
-
-  useEffect(() => {
-    setImageFailed(false)
-  }, [imageUrl])
 
   let hostname = link.url
   try {
@@ -36,7 +33,7 @@ export default function LinkCard({ link, collection, onFavorite, onEdit, onDelet
         aria-label={t('Open {title}', { title: link.title })}
       >
         {imageUrl && !imageFailed ? (
-          <img src={imageUrl} alt="" loading="lazy" onError={() => setImageFailed(true)} />
+          <img src={imageUrl} alt="" loading="lazy" onError={() => setFailedImageUrl(imageUrl)} />
         ) : (
           <span className="bookmark-image-placeholder"><FiBookmark /></span>
         )}

@@ -2,6 +2,7 @@ import { useFormik } from 'formik'
 import { FiArrowRight, FiHome, FiLock, FiMail, FiUser, FiUserPlus } from 'react-icons/fi'
 import { Link, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../app/routes.js'
+import { savePendingEmail } from '../../features/auth/utils/pendingAuthEmail.js'
 import { AuthButton, AuthField, AuthFormMessage, AuthPageFrame } from '../../components/auth/AuthComponents.jsx'
 import { getApiErrorMessage, signup } from '../../services/authService.js'
 import { signupSchema } from '../../features/auth/validation/authSchemas.js'
@@ -18,7 +19,7 @@ export default function RegisterPage() {
       const email = values.email.trim().toLowerCase()
       try {
         const response = await signup({ ...values, email })
-        sessionStorage.setItem(PENDING_EMAIL_KEY, email)
+        savePendingEmail(PENDING_EMAIL_KEY, email)
         navigate(ROUTES.VERIFY_OTP, {
           state: {
             email,

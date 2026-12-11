@@ -52,9 +52,25 @@ export function AuthOtpField({ formik, name = 'otp', label = '4-digit code', len
   const setDigit = (index, rawValue) => {
     const entered = String(rawValue || '').replace(/\D/g, '')
     const next = [...digits]
+    if (entered.length > 1) {
+      entered.slice(0, length - index).split('').forEach((digit, offset) => {
+        next[index + offset] = digit
+      })
+      formik.setFieldValue(name, next.join('').slice(0, length))
+      refs.current[Math.min(index + entered.length, length - 1)]?.focus()
+      return
+    }
     next[index] = entered.slice(-1)
     formik.setFieldValue(name, next.join(''))
     if (entered && index < length - 1) refs.current[index + 1]?.focus()
+  }
+
+  const pasteCode = (event) => {
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length)
+    if (!pasted) return
+    event.preventDefault()
+    formik.setFieldValue(name, pasted)
+    refs.current[Math.min(pasted.length, length - 1)]?.focus()
   }
 
   return (
@@ -68,9 +84,10 @@ export function AuthOtpField({ formik, name = 'otp', label = '4-digit code', len
             type="text"
             inputMode="numeric"
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            maxLength={1}
+            maxLength={index === 0 ? length : 1}
             value={digit}
             onChange={(event) => setDigit(index, event.target.value)}
+            onPaste={pasteCode}
             onBlur={() => formik.setFieldTouched(name, true)}
             onKeyDown={(event) => {
               if (event.key === 'Backspace' && !digits[index] && index > 0) {
@@ -82,13 +99,6 @@ export function AuthOtpField({ formik, name = 'otp', label = '4-digit code', len
               }
               if (event.key === 'ArrowLeft' && index > 0) refs.current[index - 1]?.focus()
               if (event.key === 'ArrowRight' && index < length - 1) refs.current[index + 1]?.focus()
-            }}
-            onPaste={(event) => {
-              const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length)
-              if (!pasted) return
-              event.preventDefault()
-              formik.setFieldValue(name, pasted)
-              refs.current[Math.min(pasted.length, length - 1)]?.focus()
             }}
             aria-label={'Code digit ' + (index + 1)}
             aria-invalid={showError}

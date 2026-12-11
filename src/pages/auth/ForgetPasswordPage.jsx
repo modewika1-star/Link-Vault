@@ -2,6 +2,7 @@ import { useFormik } from 'formik'
 import { FiArrowLeft, FiArrowRight, FiMail, FiSend } from 'react-icons/fi'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../app/routes.js'
+import { savePendingEmail } from '../../features/auth/utils/pendingAuthEmail.js'
 import { AuthButton, AuthField, AuthFormMessage, AuthPageFrame } from '../../components/auth/AuthComponents.jsx'
 import { forgotPassword, getApiErrorMessage } from '../../services/authService.js'
 import { forgotPasswordSchema } from '../../features/auth/validation/authSchemas.js'
@@ -19,7 +20,7 @@ export default function ForgetPasswordPage() {
       const email = values.email.trim().toLowerCase()
       try {
         const response = await forgotPassword(email)
-        sessionStorage.setItem(PENDING_EMAIL_KEY, email)
+        savePendingEmail(PENDING_EMAIL_KEY, email)
         navigate(ROUTES.RESET_PASSWORD, {
           state: {
             email,

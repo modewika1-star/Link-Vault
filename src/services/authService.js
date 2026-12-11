@@ -54,9 +54,13 @@ export const getProfile = async () => {
 }
 
 export const getApiErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
-  const message = error?.response?.data?.message
+  const data = error?.response?.data
+  const message = data?.message
   if (Array.isArray(message)) return message.filter(Boolean).join(' ')
   if (typeof message === 'string' && message.trim()) return message
+  if (typeof data?.error === 'string' && data.error.trim()) return data.error
+  if (error?.code === 'ECONNABORTED') return 'The request timed out. Please try again.'
+  if (error?.request && !error?.response) return 'Unable to reach LinkVault right now. Check your connection and try again.'
   if (typeof error?.message === 'string' && error.message.trim()) return error.message
   return fallback
 }

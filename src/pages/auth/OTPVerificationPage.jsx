@@ -1,22 +1,40 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useFormik } from 'formik'
 import { FiArrowLeft, FiArrowRight, FiMail, FiShield } from 'react-icons/fi'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../../app/routes.js'
+import { clearPendingEmail, readPendingEmail } from '../../features/auth/utils/pendingAuthEmail.js'
 import { AuthButton, AuthFormMessage, AuthOtpField, AuthPageFrame } from '../../components/auth/AuthComponents.jsx'
 import { getApiErrorMessage, resendOtp, verifyOtp } from '../../services/authService.js'
 import { otpSchema } from '../../features/auth/validation/authSchemas.js'
+import {
+  clearOtpResendState,
+  readOtpResendState,
+  saveOtpResendBlocked,
+  saveOtpResendResponse,
+} from '../../features/auth/utils/otpResendState.js'
 
 const PENDING_EMAIL_KEY = 'link-vault:pending-verification-email'
 
 export default function OTPVerificationPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const email = location.state?.email || sessionStorage.getItem(PENDING_EMAIL_KEY) || ''
-  const [remainingAttempts, setRemainingAttempts] = useState(null)
+  const email = location.state?.email || readPendingEmail(PENDING_EMAIL_KEY)
+  const [resendState, setResendState] = useState(() => readOtpResendState(email))
   const [resendLoading, setResendLoading] = useState(false)
-  const [resendBlocked, setResendBlocked] = useState(false)
   const [resendMessage, setResendMessage] = useState(null)
+  const remainingAttempts = resendState?.remainingAttempts ?? null
+  const resendBlocked = Boolean(resendState?.blockedUntil)
+
+  useEffect(() => {
+    if (!resendState?.blockedUntil) return undefined
+    const timeout = window.setTimeout(() => {
+      clearOtpResendState(email)
+      setResendState(null)
+      setResendMessage({ type: 'success', message: 'You can request a new verification code now.' })
+    }, Math.max(0, resendState.blockedUntil - Date.now()))
+    return () => window.clearTimeout(timeout)
+  }, [email, resendState?.blockedUntil])
 
   const formik = useFormik({
     initialValues: { otp: '' },
@@ -25,7 +43,8 @@ export default function OTPVerificationPage() {
       setStatus(null)
       try {
         const response = await verifyOtp({ email, otp: values.otp })
-        sessionStorage.removeItem(PENDING_EMAIL_KEY)
+        clearPendingEmail(PENDING_EMAIL_KEY)
+        clearOtpResendState(email)
         navigate(ROUTES.LOGIN, {
           replace: true,
           state: {
@@ -48,9 +67,7 @@ export default function OTPVerificationPage() {
     setResendMessage(null)
     try {
       const response = await resendOtp(email)
-      if (typeof response.remainingAttempts === 'number') {
-        setRemainingAttempts(response.remainingAttempts)
-      }
+      setResendState(saveOtpResendResponse(email, response))
       setResendMessage({
         type: 'success',
         message: response.message || 'A new verification code has been sent.',
@@ -58,8 +75,9 @@ export default function OTPVerificationPage() {
     } catch (error) {
       const message = getApiErrorMessage(error, 'We could not resend the code. Please try again.')
       if (error?.response?.status === 429) {
-        setResendBlocked(true)
-        setRemainingAttempts(0)
+        const retryAfter = error.response.headers?.get?.('retry-after')
+          || error.response.headers?.['retry-after']
+        setResendState(saveOtpResendBlocked(email, message, undefined, Date.now(), retryAfter))
       }
       setResendMessage({ type: 'error', message })
     } finally {

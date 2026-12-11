@@ -3,6 +3,8 @@ import { Link, Outlet } from 'react-router-dom'
 import { ROUTES } from '../app/routes.js'
 import '../pages/auth/AuthPages.css'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 const highlights = [
   { icon: FiBookmark, text: 'Keep every useful link within reach' },
   { icon: FiShield, text: 'A calmer space for your digital library' },
@@ -37,7 +39,7 @@ export default function AuthLayout() {
         </div>
         <div className="auth-outlet-wrap"><Outlet /></div>
         <footer className="auth-main-footer">
-          <span>© {new Date().getFullYear()} LinkVault. All rights reserved.</span>
+          <span>© {CURRENT_YEAR} LinkVault. All rights reserved.</span>
           <span>Made for your next great find.</span>
         </footer>
       </section>
